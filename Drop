@@ -69,8 +69,8 @@ end
 _wfConns={}
 end
 local function doDrop()
-if _G.StopInvisible then
-_G.StopInvisible()
+if _G.togins and _G.ISE then
+pcall(_G.togins)
 end
 startWalkFling()
 task.delay(0.4,stopWalkFling)
