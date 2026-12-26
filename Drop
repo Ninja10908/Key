@@ -1,1 +1,86 @@
-local player=game.Players.LocalPlayer local RunService=game:GetService("RunService") local Players=game:GetService("Players") local d=Instance.new("ScreenGui") d.Name="SpeedGui" d.ResetOnSpawn=false d.Parent=player:WaitForChild("PlayerGui") local e=Instance.new("TextButton") e.Name="Drop" e.Text="Drop" e.Size=UDim2.new(0,60,0,30) e.Position=UDim2.new(1,-95,0.5,-55) e.AnchorPoint=Vector2.new(1,0.5) e.BackgroundColor3=Color3.new(0,0,0) e.TextColor3=Color3.new(1,1,1) e.Font=Enum.Font.GothamBold e.TextSize=14 e.Parent=d Instance.new("UICorner",e).CornerRadius=UDim.new(0,6) local _wfConns={} local _wfActive=false local function startWalkFling()_wfActive=true table.insert(_wfConns,RunService.Stepped:Connect(function()if not _wfActive then return end for _,p in ipairs(Players:GetPlayers())do if p~=player and p.Character then for _,part in ipairs(p.Character:GetChildren())do if part:IsA("BasePart")then part.CanCollide=false end end end end end))local co=coroutine.create(function()while _wfActive do RunService.Heartbeat:Wait()local c=player.Character local root=c and c:FindFirstChild("HumanoidRootPart")if not root then RunService.Heartbeat:Wait()else local vel=root.Velocity root.Velocity=vel*10000+Vector3.new(0,10000,0)RunService.RenderStepped:Wait()if root and root.Parent then root.Velocity=vel end RunService.Stepped:Wait()if root and root.Parent then root.Velocity=vel+Vector3.new(0,0.1,0)end end end end)coroutine.resume(co)table.insert(_wfConns,co)end local function stopWalkFling()_wfActive=false for _,c in ipairs(_wfConns)do if typeof(c)=="RBXScriptConnection"then c:Disconnect()elseif typeof(c)=="thread"then pcall(task.cancel,c)end end _wfConns={}end local function doDrop()if type(_G.Off)=="function"then local ok,err=pcall(_G.Off)if not ok then warn("[Drop] _G.Off() failed:",err)end end startWalkFling()task.delay(0.4,stopWalkFling)end e.MouseButton1Click:Connect(doDrop)
+local player=game.Players.LocalPlayer
+local RunService=game:GetService("RunService")
+local Players=game:GetService("Players")
+
+local d=Instance.new("ScreenGui")
+d.Name="SpeedGui"
+d.ResetOnSpawn=false
+d.Parent=player:WaitForChild("PlayerGui")
+
+local e=Instance.new("TextButton")
+e.Name="Drop"
+e.Text="Drop"
+e.Size=UDim2.new(0,60,0,30)
+e.Position=UDim2.new(1,-95,0.5,-55)
+e.AnchorPoint=Vector2.new(1,0.5)
+e.BackgroundColor3=Color3.new(0,0,0)
+e.TextColor3=Color3.new(1,1,1)
+e.Font=Enum.Font.GothamBold
+e.TextSize=14
+e.Parent=d
+Instance.new("UICorner",e).CornerRadius=UDim.new(0,6)
+
+local _wfConns={}
+local _wfActive=false
+
+local function startWalkFling()
+    _wfActive=true
+    table.insert(_wfConns,RunService.Stepped:Connect(function()
+        if not _wfActive then return end
+        for _,p in ipairs(Players:GetPlayers())do
+            if p~=player and p.Character then
+                for _,part in ipairs(p.Character:GetChildren())do
+                    if part:IsA("BasePart")then
+                        part.CanCollide=false
+                    end
+                end
+            end
+        end
+    end))
+    local co=coroutine.create(function()
+        while _wfActive do
+            RunService.Heartbeat:Wait()
+            local c=player.Character
+            local root=c and c:FindFirstChild("HumanoidRootPart")
+            if not root then
+                RunService.Heartbeat:Wait()
+            else
+                local vel=root.Velocity
+                root.Velocity=vel*10000+Vector3.new(0,10000,0)
+                RunService.RenderStepped:Wait()
+                if root and root.Parent then
+                    root.Velocity=vel
+                end
+                RunService.Stepped:Wait()
+                if root and root.Parent then
+                    root.Velocity=vel+Vector3.new(0,0.1,0)
+                end
+            end
+        end
+    end)
+    coroutine.resume(co)
+    table.insert(_wfConns,co)
+end
+
+local function stopWalkFling()
+    _wfActive=false
+    for _,c in ipairs(_wfConns)do
+        if typeof(c)=="RBXScriptConnection"then
+            c:Disconnect()
+        elseif typeof(c)=="thread"then
+            pcall(task.cancel,c)
+        end
+    end
+    _wfConns={}
+end
+
+local function doDrop()
+    if type(_G._Offonly)=="function"then
+        local ok,err=pcall(_G._Offonly)
+        if not ok then warn("[Drop] _G._Offonly() failed:",err)end
+    end
+    startWalkFling()
+    task.delay(0.4,stopWalkFling)
+end
+
+e.MouseButton1Click:Connect(doDrop)
